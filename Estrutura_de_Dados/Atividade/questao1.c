@@ -1,5 +1,3 @@
-// dessa vez eu vou usar comentarios porquê a questão é complexa e eu não quero me perder
-
 #include <stdio.h>
 #include <stdlib.h>
 
