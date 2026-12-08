@@ -340,4 +340,296 @@ Termo* derivarPolinomio(ListaPolinomios* lista, int index, char variavel) {
 
 int main() {
     ListaPolinomios polinomios = {0};
+    int opcao;
+
+    do {
+        printf("\n========== POLINOMIOS ==========\n");
+        printf("1 - Cadastrar polinomio\n");
+        printf("2 - Somar polinomios\n");
+        printf("3 - Multiplicar polinomios\n");
+        printf("4 - Avaliar polinomio\n");
+        printf("5 - Imprimir polinomio\n");
+        printf("6 - Imprimir todos os polinomios\n");
+        printf("7 - Derivar polinomio\n");
+        printf("8 - Limpar lista\n");
+        printf("0 - Sair\n");
+        printf("Opcao: ");
+        scanf("%d", &opcao);
+
+        int codigoA, codigoB, novo;
+        float x, y, z;
+        char variavel;
+
+        switch (opcao) {
+            case 1: {
+                int quantidade;
+                float c;
+                int px, py, pz;
+
+                if (polinomios.quantidadePolinomios == MAX_POLINOMIOS) {
+                    printf("Limite de polinomios atingido!\n");
+                    break;
+                }
+
+                printf("Quantidade de termos: ");
+                scanf("%d", &quantidade);
+
+                if (quantidade < 0) {
+                    printf("Quantidade invalida!\n");
+                    break;
+                }
+
+                novo = addPolinomio(&polinomios);
+                
+                for (int i = 0; i < quantidade; i++) {
+                    int invalido;
+                
+                    do {
+                        invalido = 0;
+                
+                        printf("\nTermo %d\n", i + 1);
+                
+                        printf("Coeficiente: ");
+                        scanf("%f", &c);
+                
+                        printf("Potencia de X: ");
+                        scanf("%d", &px);
+                
+                        printf("Potencia de Y: ");
+                        scanf("%d", &py);
+                
+                        printf("Potencia de Z: ");
+                        scanf("%d", &pz);
+                
+                        if (px < 0 || py < 0 || pz < 0) {
+                            printf("Erro: as potencias nao podem ser negativas!\n");
+                            invalido = 1;
+                        } else if (c == 0) {
+                            printf("Erro: o coeficiente nao pode ser zero!\n");
+                            invalido = 1;
+                        }
+                
+                        if (!invalido) {
+                            Termo *aux = polinomios.polinomios[novo];
+                            Termo *ant = NULL;
+                            int encontrou = 0;
+                
+                            if (aux != NULL) {
+                                do {
+                                    if (aux->potenciaX == px && aux->potenciaY == py && aux->potenciaZ == pz) {
+                                        aux->coeficiente += c;
+                                        encontrou = 1;
+                
+                                        printf("Termo semelhante encontrado! Coeficiente atualizado.\n");
+                
+                                        if (aux->coeficiente == 0) {
+                                            if (aux->prox == aux) {
+                                                free(aux);
+                                                polinomios.polinomios[novo] = NULL;
+                                            } else if (aux == polinomios.polinomios[novo]) {
+                                                Termo *ult = aux;
+                                                while (ult->prox != aux) { ult = ult->prox; }
+                
+                                                polinomios.polinomios[novo] = aux->prox;
+                                                ult->prox = aux->prox;
+                                                free(aux);
+                                            } else {
+                                                ant->prox = aux->prox;
+                                                free(aux);
+                                            }
+                
+                                            printf("Os coeficientes se anularam. Termo removido.\n");
+                                        }
+                
+                                        break;
+                                    }
+                
+                                    ant = aux;
+                                    aux = aux->prox;
+                
+                                } while (aux != polinomios.polinomios[novo]);
+                            }
+                
+                            if (!encontrou) {
+                                polinomios.polinomios[novo] = addTermo(polinomios.polinomios[novo], c, px, py, pz);
+                            }
+                        }
+                    } while (invalido);
+                }
+
+                printf("Polinomio cadastrado! Codigo: %d\n", novo);
+                break;
+            }
+            case 2: {
+                if (polinomios.quantidadePolinomios < 1) {
+                    printf("Cadastre pelo menos um polinomio!\n");
+                    break;
+                }
+
+                if (polinomios.quantidadePolinomios == MAX_POLINOMIOS) {
+                    printf("Limite de polinomios atingido!\n");
+                    break;
+                }
+
+                printf("Codigo do primeiro polinomio: ");
+                scanf("%d", &codigoA);
+                printf("Codigo do segundo polinomio: ");
+                scanf("%d", &codigoB);
+
+                if (codigoA < 0 || codigoA >= polinomios.quantidadePolinomios || codigoB < 0 || codigoB >= polinomios.quantidadePolinomios) {
+                    printf("Codigo invalido!\n");
+                    break;
+                }
+
+                novo = addPolinomio(&polinomios);
+                polinomios.polinomios[novo] = somaPolinomios(&polinomios, codigoA, codigoB);
+                imprimirPolinomio(&polinomios, novo);
+                printf("Soma cadastrada! Codigo: %d\n", novo);
+                
+                break;
+            }
+            case 3: {
+                if (polinomios.quantidadePolinomios < 1) {
+                    printf("Cadastre pelo menos um polinomio!\n");
+                    break;
+                }
+
+                if (polinomios.quantidadePolinomios == MAX_POLINOMIOS) {
+                    printf("Limite de polinomios atingido!\n");
+                    break;
+                }
+
+                printf("Codigo do primeiro polinomio: ");
+                scanf("%d", &codigoA);
+                printf("Codigo do segundo polinomio: ");
+                scanf("%d", &codigoB);
+
+                if (codigoA < 0 || codigoA >= polinomios.quantidadePolinomios || codigoB < 0 || codigoB >= polinomios.quantidadePolinomios) {
+                    printf("Codigo invalido!\n");
+                    break;
+                }
+
+                novo = addPolinomio(&polinomios);
+                polinomios.polinomios[novo] = MultiplicacaoPolinomios(&polinomios, codigoA, codigoB);
+                imprimirPolinomio(&polinomios, novo);
+                printf("Multiplicacao cadastrada! Codigo: %d\n", novo);
+
+                break;
+            }
+            case 4: {
+                if (polinomios.quantidadePolinomios < 1) {
+                    printf("Cadastre pelo menos um polinomio!\n");
+                    break;
+                }
+
+                printf("Codigo do polinomio: ");
+                scanf("%d", &codigoA);
+
+                if (codigoA < 0 || codigoA >= polinomios.quantidadePolinomios) {
+                    printf("Codigo invalido!\n");
+                    break;
+                }
+
+                printf("Valor de X: ");
+                scanf("%f", &x);
+                printf("Valor de Y: ");
+                scanf("%f", &y);
+                printf("Valor de Z: ");
+                scanf("%f", &z);
+
+                printf("Resultado: %g\n", avaliarPolinomio(&polinomios, codigoA, x, y, z));
+
+                break;
+            }
+            case 5: {
+                if (polinomios.quantidadePolinomios < 1) {
+                    printf("Cadastre pelo menos um polinomio!\n");
+                    break;
+                }
+
+                printf("Codigo do polinomio: ");
+                scanf("%d", &codigoA);
+
+                if (codigoA < 0 || codigoA >= polinomios.quantidadePolinomios) {
+                    printf("Codigo invalido!\n");
+                    break;
+                }
+
+                imprimirPolinomio(&polinomios, codigoA);
+
+                break;
+            }
+            case 6:
+                imprimirPolinomios(&polinomios);
+                break;
+            case 7: {
+                if (polinomios.quantidadePolinomios < 1) {
+                    printf("Cadastre pelo menos um polinomio!\n");
+                    break;
+                }
+
+                if (polinomios.quantidadePolinomios == MAX_POLINOMIOS) {
+                    printf("Limite de polinomios atingido!\n");
+                    break;
+                }
+
+                printf("Codigo do polinomio: ");
+                scanf("%d", &codigoA);
+
+                if (codigoA < 0 || codigoA >= polinomios.quantidadePolinomios) {
+                    printf("Codigo invalido!\n");
+                    break;
+                }
+
+                printf("Variavel para derivar (X, Y ou Z): ");
+                scanf(" %c", &variavel);
+
+                if (variavel != 'x' && variavel != 'X' && variavel != 'y' && variavel != 'Y' && variavel != 'z' && variavel != 'Z') {
+                    printf("Variavel invalida!\n");
+                    break;
+                }
+
+                novo = addPolinomio(&polinomios);
+                polinomios.polinomios[novo] = derivarPolinomio(&polinomios, codigoA, variavel);
+                imprimirPolinomio(&polinomios, novo);
+                printf("Derivada cadastrada! Codigo: %d\n", novo);
+
+                break;
+            }
+            case 8: {
+                if (polinomios.quantidadePolinomios == 0) {
+                    printf("A lista ja esta vazia!\n");
+                    break;
+                }
+            
+                for (int i = 0; i < polinomios.quantidadePolinomios; i++) {
+                    Termo *inicio = polinomios.polinomios[i];
+            
+                    if (inicio != NULL) {
+                        Termo *aux = inicio->prox;
+            
+                        while (aux != inicio) {
+                            Termo *prox = aux->prox;
+                            free(aux);
+                            aux = prox;
+                        }
+            
+                        free(inicio);
+                        polinomios.polinomios[i] = NULL;
+                    }
+                }
+                polinomios.quantidadePolinomios = 0;
+
+                printf("Lista limpa com sucesso!\n");
+                break;
+            }
+            case 0:
+                printf("Encerrando programa...\n");
+                break;
+            default:
+                printf("Opcao invalida!\n");
+        }
+    } while (opcao != 0);
+
+    return 0;
 }
